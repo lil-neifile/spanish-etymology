@@ -1,0 +1,1 @@
+If the function start with prefix "node_", it i must be a Node.
