@@ -1,47 +1,59 @@
-from pydantic import BaseModel
-from typing import Optional, List
-from typing_extensions import TypedDict
+from typing import Any, Optional
 
-class EtymologyResult(BaseModel):
-    # common
-    word: str
-    meaning: str
-    translation: List[str]
-    mnemonics: str
+from pydantic import BaseModel, Field
 
-    # optional
-    false_friend: Optional[str]
-    spanish_etymology: Optional[str]
-    common_origin_etymology: Optional[str]
-    divergence_etymology: Optional[str]
-
-
-# Here will be all the schemas, for example the states of the nodes, and their inputs and outputs.
-
-class EtymologyState(TypedDict):
-    # input
-    spanish_word: str
-
-    # word lookup
-    meaning: Optional[List[str]]
-    translation: Optional[List[str]]
-
-    # false friends lookup
-    is_false_friend: Optional[bool]
-    english_false_friend: Optional[str]
-
-    # etymology lookup
-    spanish_etymology: Optional[str]
-    english_false_friend_etymology: Optional[str]
-    common_origin_etymology: Optional[str]
-    spanish_divergence: Optional[str]
-    english_divergence: Optional[str]
-
-    # mnemonics
-    mnemonics: Optional[str]
 
 class EtymologyDifference(BaseModel):
     common_origin: str
     english_divergence: str
     spanish_divergence: str
+
+
+class MnemonicResponse(BaseModel):
+    mnemonic: str
+
+
+class EtymologyState(BaseModel):
+    spanish_word: str
+
+    meaning: list[str] = Field(default_factory=list)
+    translation: list[str] = Field(default_factory=list)
+
+    is_false_friend: bool = False
+    english_false_friend: Optional[str] = None
+
+    spanish_etymology: Optional[str] = None
+    english_false_friend_etymology: Optional[str] = None
+    common_origin_etymology: Optional[str] = None
+    spanish_divergence: Optional[str] = None
+    english_divergence: Optional[str] = None
+
+    mnemonics: Optional[str] = None
+    warnings: list[str] = Field(default_factory=list)
+    sources: list[str] = Field(default_factory=list)
+
+    llm: Any = None
+
+    model_config = {
+        "arbitrary_types_allowed": True,
+    }
+
+
+class EtymologyResult(BaseModel):
+    word: str
+    meaning: list[str] = Field(default_factory=list)
+    translation: list[str] = Field(default_factory=list)
+    mnemonics: str = ""
+
+    is_false_friend: bool = False
+    false_friend: Optional[str] = None
+
+    spanish_etymology: Optional[str] = None
+    english_false_friend_etymology: Optional[str] = None
+    common_origin_etymology: Optional[str] = None
+    spanish_divergence: Optional[str] = None
+    english_divergence: Optional[str] = None
+
+    warnings: list[str] = Field(default_factory=list)
+    sources: list[str] = Field(default_factory=list)
 

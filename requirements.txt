@@ -29,7 +29,6 @@ MarkupSafe==3.0.3
 mdurl==0.1.2
 narwhals==2.19.0
 numpy==2.4.4
-packaging==26.1
 pandas==3.0.2
 pillow==12.2.0
 protobuf==7.34.1
@@ -67,3 +66,7 @@ uvicorn==0.44.0
 uvloop==0.22.1
 watchfiles==1.1.1
 websockets==16.0
+langchain-core==1.0.7
+langchain-groq==1.0.1
+langgraph==1.0.2
+pytest==8.4.2
