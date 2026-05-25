@@ -61,7 +61,23 @@ pip install -r requirements.txt
 
 ```bash
 source .venv/bin/activate
+python src/main.py
+```
+
+Or run Streamlit explicitly:
+
+```bash
+source .venv/bin/activate
 streamlit run src/main.py
+```
+
+## Run CLI Mode (No Browser)
+
+If you want terminal mode instead of Streamlit UI:
+
+```bash
+source .venv/bin/activate
+python src/main.py --cli
 ```
 
 ## Run Quick Pipeline Smoke Check

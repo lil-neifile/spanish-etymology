@@ -9,6 +9,23 @@ from .prompts import EtymologyPrompts
 from .schemas import EtymologyDifference, EtymologyState, MnemonicResponse
 
 
+def _groq_fallback_warning(llm: object, context: str) -> str:
+    reason = "unknown reason"
+    if llm is None:
+        reason = "no LLM instance provided"
+    else:
+        unavailable_reason = getattr(llm, "unavailable_reason", "")
+        last_error = getattr(llm, "last_error", "")
+        if unavailable_reason:
+            reason = unavailable_reason
+        elif last_error:
+            reason = last_error
+    reason = " ".join(str(reason).split())
+    if len(reason) > 220:
+        reason = reason[:217] + "..."
+    return f"Groq LLM unavailable ({reason}), used {context}."
+
+
 async def node_lookup_word(state: EtymologyState) -> dict:
     word = state.spanish_word
     translation = await fetch_word_translation(word)
@@ -86,7 +103,7 @@ async def node_etymology_comparison(state: EtymologyState) -> dict:
             "english_divergence": "English meaning drifted independently over time.",
             "spanish_divergence": "Spanish meaning specialized within Spanish usage.",
             "warnings": state.warnings + [
-                "Groq LLM unavailable, used heuristic etymology comparison."
+                _groq_fallback_warning(state.llm, "heuristic etymology comparison")
             ],
         }
 
@@ -121,7 +138,7 @@ async def node_generate_mnemonics(state: EtymologyState) -> dict:
     )
     return {
         "mnemonics": fallback,
-        "warnings": state.warnings + ["Groq LLM unavailable, used fallback mnemonic."],
+        "warnings": state.warnings + [_groq_fallback_warning(state.llm, "fallback mnemonic")],
     }
 
 
