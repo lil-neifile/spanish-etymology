@@ -1,17 +1,26 @@
 from .schemas import EtymologyState
-from .linguistics import fetch_word_translation, fetch_word_definition, find_false_friend, find_etymology_differences
+from .linguistics import fetch_word_translation, fetch_word_definition, find_false_friend, find_etymology_differences, find_infinitive_form
+
+async def find_infinitive(state: EtymologyState):
+    word = state['spanish_word']
+    infinitive = await find_infinitive_form(word)
+    return {"infinitive": infinitive}
 
 async def node_lookup_word(state: EtymologyState):
-    word = state['spanish_word']
+    word = state['infinitive']
     translation = await fetch_word_translation(word)
     definition = await fetch_word_definition(word)
-    return {"translation": translation, "definition": definition}
+    state["translation"], state["definition"] = translation, definition
+    return state
 
 def node_spanish_etymology_lookup(state: EtymologyState):
-    pass
+    word = state['infinitive']
+    spanish_etymology = await fetch_word_etymology(word, "spanish")
+    state["spanish_etymology"] = spanish_etymology
+    return state
 
 async def node_find_false_friend(state: EtymologyState) -> EtymologyState:
-    word = state['spanish_word']
+    word = state['infinitive']
     false_friend = await find_false_friend(word)
     state["english_false_friend"] = false_friend
     state["is_false_friend"] = false_friend is not None
@@ -19,10 +28,11 @@ async def node_find_false_friend(state: EtymologyState) -> EtymologyState:
 
 async def node_false_friend_etymology(state: EtymologyState):
     english_false_friend_etymology = state['english_false_friend_etymology']
-    spanish_etymology = state['spanish_etymology']
-    pass
+    english_etymology = await fetch_word_etymology(english_false_friend_etymology, "english")
+    state["english_false_friend_etymology"] = english_etymology
+    return state
 
-def node_etymology_comparison(state:EtymologyState):
+async def node_etymology_comparison(state: EtymologyState):
     differences = await find_etymology_differences(spanish_etymology, english_false_friend_etymology, llm)
     pass
 

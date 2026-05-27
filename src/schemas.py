@@ -21,9 +21,9 @@ class EtymologyResult(BaseModel):
 class EtymologyState(TypedDict):
     # input
     spanish_word: str
-
+    infinitive: Optional[str]
     # word lookup
-    meaning: Optional[List[str]]
+    definition: Optional[List[str]]
     translation: Optional[List[str]]
 
     # false friends lookup
