@@ -1,6 +1,5 @@
 from pydantic import BaseModel
 from typing import Optional, List
-from typing_extensions import TypedDict
 
 class EtymologyResult(BaseModel):
     # common
@@ -18,7 +17,7 @@ class EtymologyResult(BaseModel):
 
 # Here will be all the schemas, for example the states of the nodes, and their inputs and outputs.
 
-class EtymologyState(TypedDict):
+class EtymologyState(BaseModel):
     # input
     spanish_word: str
     infinitive: Optional[str]

@@ -7,7 +7,7 @@ from .schemas import EtymologyDifference
 from .prompts import EtymologyPrompts
 from bs4 import BeautifulSoup
 import spacy
-
+from .groq_connector import llm
 load_dotenv()
 DICTIONARY_API_KEY = os.getenv("DICTIONARY_API_KEY")
 en_wiktionary_url = "https://en.wiktionary.org/w/api.php"
@@ -16,6 +16,7 @@ HEADERS = {"User-Agent": "SpanishEty/0.1 (lilischreiner3@gmail.com)"}
 
 nlp = spacy.load("es_core_news_sm")
 lemmatizer = nlp.get_pipe("lemmatizer")
+
 
 # find the words's infinitive form
 def find_infinitive_form(word: str) -> str:
@@ -37,32 +38,39 @@ async def fetch_word_definition(word: str) -> List[str]:
     async with httpx.AsyncClient() as client:
         r = await client.get(url=URL)
         data = r.json()
-    meanings: List[str] = []
-    for item in data["data"]["senses"]:
-        meaning: str = item["raw"]
-        meanings.append(meaning)
-    return meanings
+
+    meanings_data = data.get("data", {}).get("meanings", [])
+    if not isinstance(meanings_data, list):
+        return []
+
+    for meaning_block in meanings_data:
+        if not isinstance(meaning_block, dict):
+            continue
+
+        senses = meaning_block.get("senses", [])
+        if not isinstance(senses, list) or not senses:
+            continue
+
+        first_sense = senses[0]
+        if isinstance(first_sense, dict):
+            raw = first_sense.get("raw")
+            if isinstance(raw, str) and raw.strip():
+                return [raw]
+
+    return []
 
 async def find_false_friend(word: str) -> str | None:
-    df = pd.read_csv("false_friends.csv")
+    df = pd.read_csv("false_friends.csv", sep=";")
     false_friend_row = df[df["spanish_word"] == word]
     if false_friend_row.empty:
         return None
     else:
         return false_friend_row.iloc[0]["english_false_friend"]
 
-async def find_etymology_differences(shapish_etymology: str, false_friend_etymology: str, llm) -> EtymologyDifference:
+async def find_etymology_differences(spanish_etymology: str, english_false_friend_etymology: str) -> EtymologyDifference:
     prompt = EtymologyPrompts.DIFFERENCES_PROMPT
-    response = await llm.chat.completions.create(
-        messages=[
-            {"role": "user", "content": prompt}
-        ]
-    )
-    return EtymologyDifference(
-        common_origin=response["common_origin"],
-        english_divergence=response["english_divergence"],
-        spanish_divergence=response["spanish_divergence"]
-    )
+    response = await llm.structured_output(prompt, f"Spanish etymology: {spanish_etymology}\nEnglish false friend etymology: {english_false_friend_etymology}", EtymologyDifference)
+    return response
 
 
 async def fetch_word_etymology(word: str, language: str) -> str:
@@ -107,3 +115,8 @@ async def fetch_word_etymology(word: str, language: str) -> str:
         return pure_text
         
     return "Etymology paragraph missing."
+
+async def generate_mnemonics(spanish_etymology: str) -> str:
+    prompt = EtymologyPrompts.MNEMONICS_PROMPT
+    response = await llm.generate_text(prompt, spanish_etymology)
+    return response
