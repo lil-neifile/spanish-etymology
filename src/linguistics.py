@@ -1,4 +1,5 @@
 from dotenv import load_dotenv
+from pathlib import Path
 import os
 import httpx
 from typing import List
@@ -8,8 +9,10 @@ from .prompts import EtymologyPrompts
 from bs4 import BeautifulSoup
 import spacy
 from .groq_connector import llm
+
 load_dotenv()
 DICTIONARY_API_KEY = os.getenv("DICTIONARY_API_KEY")
+
 en_wiktionary_url = "https://en.wiktionary.org/w/api.php"
 es_wiktionary_url = "https://es.wiktionary.org/w/api.php"
 HEADERS = {"User-Agent": "SpanishEty/0.1 (lilischreiner3@gmail.com)"}
@@ -60,7 +63,9 @@ async def fetch_word_definition(word: str) -> List[str]:
     return []
 
 async def find_false_friend(word: str) -> str | None:
-    df = pd.read_csv("false_friends.csv", sep=";")
+    root_dir = Path(__file__).resolve().parent.parent
+    false_friends_path = root_dir / "false_friends.csv"
+    df = pd.read_csv(false_friends_path, sep=";")
     false_friend_row = df[df["spanish_word"] == word]
     if false_friend_row.empty:
         return None
@@ -116,7 +121,7 @@ async def fetch_word_etymology(word: str, language: str) -> str:
         
     return "Etymology paragraph missing."
 
-async def generate_mnemonics(spanish_etymology: str) -> str:
+async def generate_mnemonics(spanish_word: str, spanish_etymology: str, translation: str) -> str:
     prompt = EtymologyPrompts.MNEMONICS_PROMPT
-    response = await llm.generate_text(prompt, spanish_etymology)
+    response = await llm.generate_text(prompt, f"Spanish word: {spanish_word}, Spanish etymology: {spanish_etymology}, Translation: {translation}")
     return response

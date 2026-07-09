@@ -43,10 +43,6 @@ async def node_etymology_comparison(state: EtymologyState):
     return state
 
 async def node_generate_mnemonics(state: EtymologyState):
-    mnemonics = await generate_mnemonics(state['spanish_etymology'])
+    mnemonics = await generate_mnemonics(spanish_word=state['spanish_word'], spanish_etymology=state['spanish_etymology'], translation=state['translation'])
     state["mnemonics"] = mnemonics
     return state
-
-# ALL THE NODES MUST RETURN STATE
-# finish structured output for chatgroq
-# change state from TypeDict to pydantic model BaseModel

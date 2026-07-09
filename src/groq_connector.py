@@ -1,5 +1,5 @@
 from typing import TypeVar
-
+from pathlib import Path
 import os
 from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -8,7 +8,8 @@ from pydantic import BaseModel
 
 T = TypeVar("T", bound=BaseModel)
 
-load_dotenv()
+env_path = Path(__file__).resolve().parents[1] / ".env"
+load_dotenv(dotenv_path=env_path)
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 
